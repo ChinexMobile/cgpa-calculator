@@ -3,66 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#28235f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
 <title>CGPA Calculator</title>
 <style>
-:root{--bg:#eef3f1;--card:#fff;--ink:#14302a;--main:#0b6b53;--line:#c5d5cf}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c19;--card:#182a25;--ink:#e6f0ec;--main:#4cc3a0;--line:#31473f}}
+:root{--bg:#f3f2fb;--card:#fff;--ink:#1d1a40;--main:#28235f;--hi:#ffb627;--line:#c9c6e4}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121029;--card:#1e1b40;--ink:#eeedfb;--line:#423d78}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:16px}
-h1{margin:8px 0}
-.result{position:sticky;top:0;background:var(--card);border-bottom:4px solid var(--main);padding:12px 16px}
-.result b{font-size:2.6rem;color:var(--main);font-variant-numeric:tabular-nums}
-.row{display:grid;grid-template-columns:1fr 64px 72px 40px;gap:6px;margin:8px 0}
-input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0;width:100%}
-button{cursor:pointer}
-.add{border:2px solid var(--main);font-weight:600}
+main{max-width:520px;margin:auto;padding:16px;position:relative;z-index:1}
+.result{background:var(--main);color:#fff;border-radius:16px;padding:16px;border-bottom:6px solid var(--hi)}
+.result b{font-size:3rem;color:var(--hi)}
+.row{display:grid;grid-template-columns:1fr 64px 68px 40px;gap:6px;margin:8px 0}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0;width:100%}
+button{cursor:pointer;font-weight:600}
+section{background:var(--card);border-radius:16px;padding:4px 16px 16px;margin-top:16px}
+h2{font-size:1.1rem}
+[hidden]{display:none!important}
+nav{display:flex;gap:6px;margin-top:16px}
+nav button[aria-selected=true]{background:var(--main);color:#fff;border-color:var(--main)}
+.bar{position:relative;height:10px;background:#ffffff33;border-radius:5px;margin:8px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--hi);border-radius:5px}
+.bar u{position:absolute;top:-3px;width:2px;height:16px;background:#fff}
+.marks{font-size:.8rem;opacity:.8}
+.go{background:var(--hi);border-color:var(--hi);color:#1d1a40;margin-top:8px}
+.sem{display:flex;gap:8px;align-items:center;margin:8px 0}
+.sem span{flex:1}.sem button{width:auto}
 label{display:block;margin-top:12px}
+.mark{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;opacity:.035;font-size:6vw;font-weight:800;white-space:nowrap;transform:rotate(-35deg)}
+footer{text-align:center;margin-top:24px}
+#calc section,#saved section,#goal section:first-child{position:relative}
+#calc section::after,#saved section::after,#goal section:first-child::after{content:"";position:absolute;inset:12px;background:url(logo.png) center/contain no-repeat;opacity:.3;pointer-events:none}
+section{background:color-mix(in srgb,var(--card) 75%,transparent)}
 </style>
 </head>
 <body>
+<div class="mark" aria-hidden="true">Franklin Chinemerem Nweke</div>
 <main>
 <h1>CGPA Calculator</h1>
 <div class="result" aria-live="polite">
-  <div>Semester GPA: <span id="gpa">0.00</span></div>
-  <div>CGPA: <b id="cgpa">0.00</b></div>
+  <div>Semester GPA: <span id="gpa"></span></div>
+  <div>CGPA: <b id="cgpa"></b></div>
   <div id="cls"></div>
+  <div class="bar" aria-hidden="true"><i id="fill"></i><u style="left:70%"></u><u style="left:90%"></u></div>
+  <div class="marks">Marks show 3.50 and 4.50 on a scale of 5</div>
 </div>
-<h2>This semester’s courses</h2>
+<nav role="tablist"><button role="tab" data-t="calc">Calculate</button><button role="tab" data-t="saved">Saved</button><button role="tab" data-t="goal">Target</button></nav>
+<div id="calc">
+<section><h2>This semester’s courses</h2>
 <div id="rows"></div>
-<button class="add" id="add">Add course</button>
-<h2>Previous results (optional)</h2>
-<label>CGPA before this semester <input id="pc" type="number" min="0" max="5" step="0.01"></label>
-<label>Total units before this semester <input id="pu" type="number" min="0"></label>
-<p>5-point scale: A=5, B=4, C=3, D=2, E=1, F=0. Confirm this with your department.</p>
+<button id="add">Add course</button>
+<label>Semester name <input id="name" placeholder="e.g. 300L First Semester"></label>
+<button class="go" id="save">Save semester</button>
+</section>
+</div>
+<div id="saved">
+<section><h2>Saved semesters</h2>
+<div id="sems"></div></section>
+</div>
+<div id="goal">
+<section><h2>Target CGPA</h2>
+<label>CGPA you want <input id="target" type="number" min="0" max="5" step="0.01" placeholder="3.50"></label>
+<label>Units next semester <input id="next" type="number" min="1"></label>
+<p id="need"></p>
+</section>
+<section><h2>Older results (optional)</h2>
+<p>Only include semesters you have not saved above.</p>
+<label>CGPA <input id="pc" type="number" min="0" max="5" step="0.01"></label>
+<label>Total units <input id="pu" type="number" min="0"></label>
+<p>5-point scale: A=5, B=4, C=3, D=2, E=1, F=0.</p></section>
+</div>
+<footer>Made by Franklin Chinemerem Nweke aka Chinex Mobile<br><small style="font-size:.7rem;opacity:.55">Not an official MAU app.</small></footer>
 </main>
 <script>
-const $=id=>document.getElementById(id), KEY='cgpa-v1';
+const $=id=>document.getElementById(id), KEY='cgpa-v1', F=['pc','pu','target','next','name'];
+let saved;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+saved=saved||{};
+let sems=saved.sems||[];
 function addRow(c={n:'',u:'',g:'5'}){
   const d=document.createElement('div');d.className='row';
-  d.innerHTML='<input class="n" placeholder="Course code" aria-label="Course code"><input class="u" type="number" min="0" max="12" placeholder="Units" aria-label="Units"><select class="g" aria-label="Grade">'+['A','B','C','D','E','F'].map((l,i)=>`<option value="${5-i}">${l}</option>`).join('')+'</select><button aria-label="Remove course">✕</button>';
-  d.querySelector('.n').value=c.n;d.querySelector('.u').value=c.u;d.querySelector('.g').value=c.g;
+  d.innerHTML='<input class="n" placeholder="Course code" aria-label="Course code"><input class="u" type="number" min="0" placeholder="Units" aria-label="Units"><select class="g" aria-label="Grade">'+[...'ABCDEF'].map((l,i)=>`<option value="${5-i}">${l}</option>`).join('')+'</select><button aria-label="Remove course">✕</button>';
+  for(const k of ['n','u','g'])d.querySelector('.'+k).value=c[k];
   d.querySelector('button').onclick=()=>{d.remove();calc()};
   $('rows').append(d);
 }
+const rows=()=>[...document.querySelectorAll('.row')].map(r=>({n:r.querySelector('.n').value,u:r.querySelector('.u').value,g:r.querySelector('.g').value}));
+const sum=list=>list.reduce((t,c)=>{const n=Math.max(0,+c.u||0);return{u:t.u+n,p:t.p+n*c.g}},{u:0,p:0});
 function calc(){
-  let u=0,p=0;
-  const list=[...document.querySelectorAll('.row')].map(r=>{
-    const c={n:r.querySelector('.n').value,u:r.querySelector('.u').value,g:r.querySelector('.g').value};
-    const n=Math.max(0,+c.u||0);u+=n;p+=n*c.g;return c;
-  });
+  const list=rows(), now=sum(list), old=sum(sems.flatMap(s=>s.list));
   const pu=Math.max(0,+$('pu').value||0), pc=Math.min(5,Math.max(0,+$('pc').value||0));
-  const total=u+pu, cg=total?(p+pc*pu)/total:0, s=cg.toFixed(2);
-  $('gpa').textContent=(u?p/u:0).toFixed(2);$('cgpa').textContent=s;
-  $('cls').textContent=!total?'Add your units to begin':+s>=4.5?'First Class':+s>=3.5?'Second Class Upper':+s>=2.4?'Second Class Lower':+s>=1.5?'Third Class':'Below Third Class';
-  try{localStorage.setItem(KEY,JSON.stringify({list,pc:$('pc').value,pu:$('pu').value}))}catch(e){}
+  const u=now.u+old.u+pu, p=now.p+old.p+pu*pc, cg=u?p/u:0, s=+cg.toFixed(2);
+  $('gpa').textContent=(now.u?now.p/now.u:0).toFixed(2);$('cgpa').textContent=cg.toFixed(2);$('fill').style.width=cg*20+'%';
+  $('cls').textContent=!u?'Add your units to begin':s>=4.5?'First Class':s>=3.5?'Second Class Upper':s>=2.4?'Second Class Lower':s>=1.5?'Third Class':'Below Third Class';
+  const t=+$('target').value, n=+$('next').value;
+  let msg='Enter your target and next semester’s units.';
+  if(t>0&&t<=5&&n>0){
+    const g=(t*(u+n)-p)/n;
+    msg=g>5?`Not possible in one semester. With all A’s your CGPA would be ${((p+5*n)/(u+n)).toFixed(2)}.`:g<=0?'You will stay at or above your target even with no points.':`You need a GPA of at least ${(Math.ceil(g*100-1e-6)/100).toFixed(2)} next semester.`;
+  }
+  $('need').textContent=msg;
+  const data={list,sems};F.forEach(k=>data[k]=$(k).value);
+  try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
 }
-let saved;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(saved){$('pc').value=saved.pc;$('pu').value=saved.pu}
-(saved?.list?.length?saved.list:[undefined,undefined,undefined]).forEach(c=>addRow(c));
+function draw(){
+  $('sems').textContent=sems.length?'':'Nothing saved yet.';
+  sems.forEach((s,i)=>{
+    const t=sum(s.list), d=document.createElement('div');d.className='sem';
+    d.innerHTML='<span></span><button>Edit</button><button>Delete</button>';
+    d.firstChild.textContent=`${s.name}: GPA ${(t.p/t.u).toFixed(2)}, ${t.u} units`;
+    const [edit,del]=d.querySelectorAll('button');
+    edit.onclick=()=>{
+      if(sum(rows()).u&&!confirm('Replace the courses you are typing now?'))return;
+      $('rows').textContent='';s.list.forEach(c=>addRow(c));$('name').value=s.name;
+      sems.splice(i,1);show('calc');draw();calc();scrollTo(0,0);
+    };
+    del.onclick=()=>{if(confirm('Delete '+s.name+'?')){sems.splice(i,1);draw();calc()}};
+    $('sems').append(d);
+  });
+}
+const blank=()=>{$('rows').textContent='';[1,2,3].forEach(()=>addRow())};
+$('save').onclick=()=>{
+  const list=rows().filter(c=>+c.u>0);
+  if(!list.length)return alert('Enter at least one course with units.');
+  sems.push({name:$('name').value.trim()||'Semester '+(sems.length+1),list});
+  $('name').value='';blank();draw();calc();
+};
+function show(t){
+  document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===t);$(b.dataset.t).hidden=b.dataset.t!==t});
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+show('calc');
 $('add').onclick=()=>{addRow();calc()};
+F.forEach(k=>$(k).value=saved[k]||'');
+saved.list?.length?saved.list.forEach(c=>addRow(c)):blank();
 document.addEventListener('input',calc);
-calc();
+draw();calc();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
