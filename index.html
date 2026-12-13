@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CGPA Calculator</title>
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#14302a;--main:#0b6b53;--line:#c5d5cf}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c19;--card:#182a25;--ink:#e6f0ec;--main:#4cc3a0;--line:#31473f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1{margin:8px 0}
+.result{position:sticky;top:0;background:var(--card);border-bottom:4px solid var(--main);padding:12px 16px}
+.result b{font-size:2.6rem;color:var(--main);font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:1fr 64px 72px 40px;gap:6px;margin:8px 0}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0;width:100%}
+button{cursor:pointer}
+.add{border:2px solid var(--main);font-weight:600}
+label{display:block;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>CGPA Calculator</h1>
+<div class="result" aria-live="polite">
+  <div>Semester GPA: <span id="gpa">0.00</span></div>
+  <div>CGPA: <b id="cgpa">0.00</b></div>
+  <div id="cls"></div>
+</div>
+<h2>This semester’s courses</h2>
+<div id="rows"></div>
+<button class="add" id="add">Add course</button>
+<h2>Previous results (optional)</h2>
+<label>CGPA before this semester <input id="pc" type="number" min="0" max="5" step="0.01"></label>
+<label>Total units before this semester <input id="pu" type="number" min="0"></label>
+<p>5-point scale: A=5, B=4, C=3, D=2, E=1, F=0. Confirm this with your department.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), KEY='cgpa-v1';
+function addRow(c={n:'',u:'',g:'5'}){
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML='<input class="n" placeholder="Course code" aria-label="Course code"><input class="u" type="number" min="0" max="12" placeholder="Units" aria-label="Units"><select class="g" aria-label="Grade">'+['A','B','C','D','E','F'].map((l,i)=>`<option value="${5-i}">${l}</option>`).join('')+'</select><button aria-label="Remove course">✕</button>';
+  d.querySelector('.n').value=c.n;d.querySelector('.u').value=c.u;d.querySelector('.g').value=c.g;
+  d.querySelector('button').onclick=()=>{d.remove();calc()};
+  $('rows').append(d);
+}
+function calc(){
+  let u=0,p=0;
+  const list=[...document.querySelectorAll('.row')].map(r=>{
+    const c={n:r.querySelector('.n').value,u:r.querySelector('.u').value,g:r.querySelector('.g').value};
+    const n=Math.max(0,+c.u||0);u+=n;p+=n*c.g;return c;
+  });
+  const pu=Math.max(0,+$('pu').value||0), pc=Math.min(5,Math.max(0,+$('pc').value||0));
+  const total=u+pu, cg=total?(p+pc*pu)/total:0, s=cg.toFixed(2);
+  $('gpa').textContent=(u?p/u:0).toFixed(2);$('cgpa').textContent=s;
+  $('cls').textContent=!total?'Add your units to begin':+s>=4.5?'First Class':+s>=3.5?'Second Class Upper':+s>=2.4?'Second Class Lower':+s>=1.5?'Third Class':'Below Third Class';
+  try{localStorage.setItem(KEY,JSON.stringify({list,pc:$('pc').value,pu:$('pu').value}))}catch(e){}
+}
+let saved;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(saved){$('pc').value=saved.pc;$('pu').value=saved.pu}
+(saved?.list?.length?saved.list:[undefined,undefined,undefined]).forEach(c=>addRow(c));
+$('add').onclick=()=>{addRow();calc()};
+document.addEventListener('input',calc);
+calc();
+</script>
+</body>
+</html>
