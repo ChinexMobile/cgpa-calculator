@@ -16,6 +16,7 @@ main{max-width:520px;margin:auto;padding:16px;position:relative;z-index:1}
 .result{background:var(--main);color:#fff;border-radius:16px;padding:16px;border-bottom:6px solid var(--hi)}
 .result b{font-size:3rem;color:var(--hi)}
 .row{display:grid;grid-template-columns:1fr 64px 68px 40px;gap:6px;margin:8px 0}
+textarea{display:block;width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px}
 input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0;width:100%}
 button{cursor:pointer;font-weight:600}
 section{background:var(--card);border-radius:16px;padding:4px 16px 16px;margin-top:16px}
@@ -105,7 +106,7 @@ section{background:color-mix(in srgb,var(--card) 75%,transparent)}
 <p class="contact-note">Your email app will open with a pre-written message. Review it and tap Send. Your message is not sent automatically.</p>
 </form>
 </section>
-\n<footer>Made by Franklin Chinemerem Nweke aka Chinex Mobile<br><small style="font-size:.7rem;opacity:.55">Not an official MAU app.</small></footer>
+<footer>Made by Franklin Chinemerem Nweke aka Chinex Mobile<br><small style="font-size:.7rem;opacity:.55">Not an official MAU app.</small></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id), KEY='cgpa-v1', F=['pc','pu','target','next','name'];
@@ -178,10 +179,10 @@ $('feedbackForm').addEventListener('submit',function(e){
   const type=$('feedbackType').value;
   const message=$('visitorMessage').value.trim()||'I would like to share feedback about the MAU CGPA Calculator.';
   const subject=encodeURIComponent('MAU CGPA Calculator - '+type);
-  const body=encodeURIComponent('Hello Franklin,\\n\\nI am contacting you about the MAU CGPA Calculator.\\n\\nName: '+name+'\\nPhone number: '+phone+'\\nFeedback type: '+type+'\\n\\nMy message:\\n'+message+'\\n\\nThank you.\\n\\nSent from the MAU CGPA Calculator website.');
+  const body=encodeURIComponent('Hello Franklin,\n\nI am contacting you about the MAU CGPA Calculator.\n\nName: '+name+'\nPhone number: '+phone+'\nFeedback type: '+type+'\n\nMy message:\n'+message+'\n\nThank you.\n\nSent from the MAU CGPA Calculator website.');
   window.location.href='mailto:nwekefranklin48@gmail.com?subject='+subject+'&body='+body;
 });
-\nif('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
