@@ -36,6 +36,12 @@ footer{text-align:center;margin-top:24px}
 #calc section,#saved section,#goal section:first-child{position:relative}
 #calc section::after,#saved section::after,#goal section:first-child::after{content:"";position:absolute;inset:12px;background:url(logo.png) center/contain no-repeat;opacity:.3;pointer-events:none}
 section{background:color-mix(in srgb,var(--card) 75%,transparent)}
+
+.contact-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.contact-actions a{display:block;text-align:center;text-decoration:none;font-weight:600;background:var(--main);color:#fff;border-radius:8px;padding:10px}
+.contact-actions a:last-child{background:var(--hi);color:#1d1a40}
+#feedbackForm button{background:var(--hi);color:#1d1a40;border-color:var(--hi);margin-top:12px}
+.contact-note{font-size:.85rem;opacity:.8}
 </style>
 </head>
 <body>
@@ -74,7 +80,32 @@ section{background:color-mix(in srgb,var(--card) 75%,transparent)}
 <label>Total units <input id="pu" type="number" min="0"></label>
 <p>5-point scale: A=5, B=4, C=3, D=2, E=1, F=0.</p></section>
 </div>
-<footer>Made by Franklin Chinemerem Nweke aka Chinex Mobile<br><small style="font-size:.7rem;opacity:.55">Not an official MAU app.</small></footer>
+
+<section id="contact">
+<h2>Contact the Developer</h2>
+<p>Have a question about the MAU CGPA Calculator? You can reach the developer directly.</p>
+<div class="contact-actions">
+<a href="tel:+2349065694687">Call: +234 906 569 4687</a>
+<a href="https://wa.me/2349065694687?text=Hello%20Franklin%2C%20I%20am%20contacting%20you%20about%20the%20MAU%20CGPA%20Calculator." target="_blank" rel="noopener">WhatsApp</a>
+<a href="mailto:nwekefranklin48@gmail.com">Send Email</a>
+</div>
+</section>
+<section id="feedback">
+<h2>Suggestions &amp; Feedback</h2>
+<p>Share a suggestion, report a problem, or request a feature.</p>
+<form id="feedbackForm">
+<label>Your name (optional)<input id="visitorName" type="text" autocomplete="name" placeholder="Your name"></label>
+<label>Your phone number (optional)<input id="visitorPhone" type="tel" autocomplete="tel" placeholder="+234..."></label>
+<label>Feedback type
+<select id="feedbackType">
+<option>Suggestion</option><option>Report a problem</option><option>Feature request</option><option>General feedback</option>
+</select></label>
+<label>Your message<textarea id="visitorMessage" rows="4" placeholder="Write your message here..."></textarea></label>
+<button type="submit">Continue to Email</button>
+<p class="contact-note">Your email app will open with a pre-written message. Review it and tap Send. Your message is not sent automatically.</p>
+</form>
+</section>
+\n<footer>Made by Franklin Chinemerem Nweke aka Chinex Mobile<br><small style="font-size:.7rem;opacity:.55">Not an official MAU app.</small></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id), KEY='cgpa-v1', F=['pc','pu','target','next','name'];
@@ -139,7 +170,18 @@ F.forEach(k=>$(k).value=saved[k]||'');
 saved.list?.length?saved.list.forEach(c=>addRow(c)):blank();
 document.addEventListener('input',calc);
 draw();calc();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+$('feedbackForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const name=$('visitorName').value.trim()||'Not provided';
+  const phone=$('visitorPhone').value.trim()||'Not provided';
+  const type=$('feedbackType').value;
+  const message=$('visitorMessage').value.trim()||'I would like to share feedback about the MAU CGPA Calculator.';
+  const subject=encodeURIComponent('MAU CGPA Calculator - '+type);
+  const body=encodeURIComponent('Hello Franklin,\\n\\nI am contacting you about the MAU CGPA Calculator.\\n\\nName: '+name+'\\nPhone number: '+phone+'\\nFeedback type: '+type+'\\n\\nMy message:\\n'+message+'\\n\\nThank you.\\n\\nSent from the MAU CGPA Calculator website.');
+  window.location.href='mailto:nwekefranklin48@gmail.com?subject='+subject+'&body='+body;
+});
+\nif('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
