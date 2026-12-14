@@ -50,6 +50,8 @@ section{background:color-mix(in srgb,var(--card) 75%,transparent)}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 header img{width:84px;height:auto;flex:none}
 #contact::after{content:none}
+nav button{flex:1 1 auto;padding:9px 4px;white-space:nowrap;font-size:.95rem}
+@media(max-width:340px){nav{gap:4px}nav button{font-size:.82rem;padding:9px 2px}}
 </style>
 </head>
 <body>
@@ -68,7 +70,7 @@ header img{width:84px;height:auto;flex:none}
 <section><h2>This semester’s courses</h2>
 <div id="rows"></div>
 <button id="add">Add course</button>
-<label>Semester name <input id="name" placeholder="e.g. 300L First Semester"></label>
+<label>Semester name <input id="name" placeholder="e.g. 100L First Semester"></label>
 <button class="go" id="save">Save semester</button>
 </section>
 </div>
